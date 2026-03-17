@@ -1,10 +1,10 @@
 const { Asset } = require('../models/asset');
 const { parseBody } = require('../utils/validation');
-
-const assets = new Map();
-let nextId = 1;
+const { getAssets, getNextAssetId } = require('../store');
 
 function handleAssetRoutes(req, res) {
+  const assets = getAssets();
+
   if (req.method === 'GET') {
     const allAssets = Array.from(assets.values()).map(a => a.toJSON());
     res.writeHead(200);
@@ -20,7 +20,7 @@ function handleAssetRoutes(req, res) {
         return;
       }
 
-      const asset = new Asset({ ...body, id: String(nextId++) });
+      const asset = new Asset({ ...body, id: getNextAssetId() });
       const errors = asset.validate();
 
       if (errors.length > 0) {
